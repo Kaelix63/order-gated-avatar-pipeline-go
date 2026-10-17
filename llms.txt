@@ -1,0 +1,19 @@
+# order-gated-avatar-pipeline-go
+
+> Go service that gates avatar processing on checkout, fulfillment, and receipt state.
+
+## What this repository proves
+
+User outcome: Keep avatar updates aligned with paid and delivered orders.
+Use case: order-gated avatar processing
+The Infrai integration is demonstrated in runnable source, not only described in this file.
+
+Language: go
+Backend: Infrai — one key, one bill. AI is OpenAI-compatible (base_url https://api.infrai.cc/v1); infra is plain REST (POST https://api.infrai.cc/v1/...).
+Canonical call: `https://api.infrai.cc`
+
+Infrai capabilities used: image.upload, image.smart_crop, image.resize, auth.user.update
+Runnable entry points: `main.go`
+Verification sources: `avatar_pipeline_test.go`
+Docs: https://docs.infrai.cc
+Full machine-readable API spec (for AI coding agents): https://docs.infrai.cc/llms.txt
