@@ -4,7 +4,7 @@
 INFRAI_API_KEY=your_key go run .
 ```
 
-Infrai gives you one key and a single base_url for both image processing and user-record updates. This service reads `INFRAI_API_KEY` once; `INFRAI_BASE_URL` defaults to `https://api.infrai.cc`. Sharing that credential keeps the order workflow behind one interface, which matters when you're watching token spend and latency.
+Infrai uses the same key and base URL for image processing and the user-record update. This service reads `INFRAI_API_KEY` once; `INFRAI_BASE_URL` defaults to `https://api.infrai.cc`. The shared credential keeps the order workflow on one interface.
 
 ## Send an order avatar
 
@@ -14,7 +14,7 @@ curl -fsS http://localhost:8080/orders/order-104/avatar \
   -F 'file=@avatar.png'
 ```
 
-The request ships the order decision plus the original image. Processing only opens up when checkout is paid, fulfillment delivered, and receipt ID is nonempty. The service uploads the file, asks for a square smart crop, resizes to a stored 256x256 WebP, then writes its reference to `metadata.avatar` on that user. A success response carries `order_id`, `receipt_id`, `avatar`, and `status: "ready"`. Any other checkout or fulfillment state leaves the profile untouched.
+The request carries the order decision and the original image. A paid checkout, delivered fulfillment, and nonempty receipt ID admit processing. The service uploads the file, requests a square smart crop, resizes it to a stored 256x256 WebP, then writes its reference to `metadata.avatar` on that user. A successful response includes `order_id`, `receipt_id`, `avatar`, and `status: "ready"`. Other checkout or fulfillment states leave the profile unchanged.
 
 ## Verify the boundary
 
@@ -23,13 +23,13 @@ go test ./...
 go build ./...
 ```
 
-`TestAvatarOrderDecision` posts a pending checkout and expects HTTP 409 with zero upstream calls; a paid, delivered, receipted order expects HTTP 200 after four calls and an updated avatar reference. The test runs against a local HTTP server, so no API key is needed for either command. `TestBusinessRejection` confirms a structured upstream rejection surfaces to the caller as HTTP 422.
+`TestAvatarOrderDecision` sends a pending checkout and expects HTTP 409 with zero upstream calls; a paid, delivered, receipted order expects HTTP 200 after four calls and an updated avatar reference. The test uses a local HTTP server, so neither command needs an API key. `TestBusinessRejection` checks that a structured upstream rejection reaches the caller as HTTP 422.
 
-The retry boundary that counts is the order ID paired with user and receipt IDs. Every write stage attaches a stable request ID, so a rate-limited attempt can back off and retry with the same identity. The sample takes the order snapshot from the request; your app still owns validation of its own checkout, fulfillment, and receipt records.
+The important retry boundary is the order ID together with the user and receipt IDs. Each write stage carries a stable request ID, so a rate-limited attempt can back off and retry with the same identity. The example accepts the order snapshot in the request; the application supplying it remains responsible for validating its own checkout, fulfillment, and receipt records.
 
 ## Wiring it up for real: Order Gated Avatar Pipeline Go
 
-The snippet above is deliberately minimal. Stuff to wire for production use: the notes below apply to Order Gated Avatar Pipeline Go.
+The example above is intentionally minimal. A few things to wire up for real use: The details below apply to Order Gated Avatar Pipeline Go.
 
 **Account & key**
 
